@@ -57,3 +57,16 @@ negative control is intrinsic: the identical evaluation, executed in the
 sandbox, fails deterministically at store ingestion, which confirms that
 the relocation, and not any change to the project, is what resolves the
 problem.
+
+## Implementation record
+
+- Implementing commit: the captured `flake.lock` was committed to
+  [Frozen-In-Flames/frozen-in-flames-os](https://github.com/Frozen-In-Flames/frozen-in-flames-os)
+  as
+  [`a97b6c02f85a9334a5dae39530c4b71b3b497414`](https://github.com/Frozen-In-Flames/frozen-in-flames-os/commit/a97b6c02f85a9334a5dae39530c4b71b3b497414)
+  ("Commit flake.lock, captured from the first green evaluation").
+- Continuous integration: the Flake evaluation workflow runs green on
+  the relocated runner, for example
+  [run 43934345533](https://github.com/Frozen-In-Flames/frozen-in-flames-os/actions/runs/43934345533)
+  at commit `cda9ff1ea6e94dc037c66d9619292ef053d51bcd` (2026-11-16),
+  and the workflow has continued to run on subsequent pushes.

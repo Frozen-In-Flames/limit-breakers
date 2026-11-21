@@ -50,3 +50,13 @@ implementation of the same segmentation algorithm in a separate project
 (Reactor), providing cross-implementation corroboration. A live in-browser
 demonstration, running the identical package under Pyodide, is available
 from the implementation repository.
+
+## Implementation record
+
+- Release: fif-ears v0.1.0, tag commit
+  [`df38f37480c703c4a40d394f4d1641cd050578c5`](https://github.com/Frozen-In-Flames/fif-ears/commit/df38f37480c703c4a40d394f4d1641cd050578c5)
+  in [Frozen-In-Flames/fif-ears](https://github.com/Frozen-In-Flames/fif-ears).
+- Continuous integration: the suite runs green in GitHub Actions, most
+  recently [run 44937486878](https://github.com/Frozen-In-Flames/fif-ears/actions/runs/44937486878)
+  (2026-11-21), after the workflow gained the ffmpeg system dependency
+  the suite's audio probes require.
