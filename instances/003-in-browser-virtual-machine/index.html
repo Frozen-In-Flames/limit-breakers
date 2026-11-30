@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Browser Virtual Machine · Limit Breakers 003</title>
+<style>
+    body { font-family: Georgia, "Times New Roman", serif; margin: 2em auto;
+           max-width: 880px; padding: 0 1em; color: #1a1a1a; line-height: 1.45; }
+    h1 { font-size: 1.5em; margin-bottom: 0.2em; }
+    h2 { font-size: 1.1em; margin-top: 1.6em; }
+    .meta { color: #555; font-size: 0.92em; }
+    #status { border: 1px solid #bbb; background: #f6f6f2; padding: 0.6em 0.8em;
+              font-family: monospace; font-size: 0.9em; white-space: pre-wrap; }
+    #screen_container { margin-top: 1em; background: #000; padding: 6px;
+                        width: max-content; max-width: 100%; }
+    #screen_container canvas { display: block; }
+    button { font: inherit; padding: 0.3em 1em; margin-top: 0.8em; cursor: pointer; }
+    code { font-family: monospace; font-size: 0.95em; }
+    .small { font-size: 0.9em; color: #444; }
+</style>
+<script src="assets/libv86.js"></script>
+<script>
+"use strict";
+
+var CHECKED_FILES = ["v86.wasm", "seabios.bin", "vgabios.bin", "guest-linux.iso"];
+
+function setStatus(text) {
+    document.getElementById("status").textContent = text;
+}
+
+function sha256Hex(buffer) {
+    return crypto.subtle.digest("SHA-256", buffer).then(function(hash) {
+        var bytes = new Uint8Array(hash);
+        var hex = "";
+        for (var i = 0; i < bytes.length; i++) {
+            hex += ("0" + bytes[i].toString(16)).slice(-2);
+        }
+        return hex;
+    });
+}
+
+// The guest is booted only from assets whose SHA-256 digests match the
+// manifest published with this page (assets/hashes.json). A mismatch is
+// reported and the boot does not start.
+function verifyAssets() {
+    return fetch("assets/hashes.json").then(function(r) { return r.json(); })
+    .then(function(manifest) {
+        var chain = Promise.resolve();
+        CHECKED_FILES.forEach(function(name) {
+            chain = chain.then(function() {
+                return fetch("assets/" + name)
+                    .then(function(r) { return r.arrayBuffer(); })
+                    .then(sha256Hex)
+                    .then(function(hex) {
+                        if (hex !== manifest.files[name]) {
+                            throw new Error("integrity check failed for " + name);
+                        }
+                        setStatus("Integrity check passed for " + name + ".");
+                    });
+            });
+        });
+        return chain;
+    });
+}
+
+function startEmulator() {
+    setStatus("All assets verified. Booting the guest. " +
+              "A shell prompt ( ~% ) appears when the boot completes.");
+    window.emulator = new V86({
+        wasm_path: "assets/v86.wasm",
+        memory_size: 128 * 1024 * 1024,
+        vga_memory_size: 8 * 1024 * 1024,
+        screen_container: document.getElementById("screen_container"),
+        bios: { url: "assets/seabios.bin" },
+        vga_bios: { url: "assets/vgabios.bin" },
+        cdrom: { url: "assets/guest-linux.iso" },
+        autostart: true
+    });
+}
+
+window.onload = function() {
+    if (!window.V86) {
+        setStatus("The emulator library (assets/libv86.js) failed to load. The guest cannot boot.");
+        return;
+    }
+    if (!window.crypto || !crypto.subtle) {
+        setStatus("This page requires WebCrypto (a secure context) to verify the guest assets. The guest cannot boot.");
+        return;
+    }
+    setStatus("Verifying guest assets against the published SHA-256 manifest.");
+    verifyAssets().then(startEmulator).catch(function(err) {
+        setStatus("Boot stopped: " + err.message + ". The assets served to this page do not match the published manifest, so nothing was booted.");
+    });
+    document.getElementById("restart").onclick = function() {
+        location.reload();
+    };
+};
+</script>
+</head>
+<body>
+
+<h1>In-Browser Virtual Machine</h1>
+<p class="meta">Limit Breakers, investigation 003.
+<a href="README.md">Investigation record</a> ·
+<a href="https://github.com/Frozen-In-Flames/limit-breakers">Repository</a></p>
+
+<p>This page boots a real x86 guest operating system, a minimal Linux
+system, inside the browser tab. The mechanism is <strong>v86</strong>, a
+software x86 emulator compiled to WebAssembly. It is an emulator, not a
+hypervisor: every guest instruction is executed by the emulator in this
+page, on your own machine. There is no server side component, no account,
+and no network activity beyond loading this page and its assets. The
+guest has no network device.</p>
+
+<h2>Guest console</h2>
+<div id="status">Loading.</div>
+<div id="screen_container">
+    <div style="white-space: pre; font: 14px monospace; line-height: 14px; color: #ddd"></div>
+    <canvas style="display: none"></canvas>
+</div>
+<button id="restart">Restart the guest</button>
+
+<h2>Using the guest</h2>
+<p>The boot takes under a minute on typical hardware. When the boot
+completes, the console shows a shell prompt (<code>~%</code>). Click the
+console and type commands, for example <code>uname -a</code>,
+<code>ls /bin</code>, or <code>echo hello &gt; /root/proof.txt</code>
+followed by <code>cat /root/proof.txt</code>. The guest filesystem is a
+ramdisk: files you create exist for the duration of the session and are
+discarded when the tab closes.</p>
+
+<h2>Integrity</h2>
+<p class="small">Before booting, this page recomputes the SHA-256 digest
+of the emulator binary, the BIOS images, and the guest image, and
+compares them with the manifest published alongside the page
+(<code>assets/hashes.json</code>). If any digest differs, the page
+reports the mismatch and refuses to boot. The same check can be run
+outside the browser with <code>verify/verify-hashes.js</code>, and the
+guest boot itself is exercised headlessly by
+<code>verify/verify-boot.js</code>; both are documented in the
+investigation record.</p>
+
+<h2>Components and licences</h2>
+<p class="small">Emulator: v86 by Fabian Hemmer and contributors,
+BSD 2-Clause licence (full text at <code>assets/v86-LICENSE.txt</code>),
+prebuilt distribution from the v86 project. BIOS: SeaBIOS and its VGA
+BIOS, LGPLv3, as distributed with v86. Guest: a minimal Buildroot Linux
+image (Linux kernel 4.16.13, BusyBox userland) distributed by the v86
+project as its demonstration guest; the kernel is GPLv2 and BusyBox is
+GPLv2. Provenance and digests for every asset are recorded in the
+investigation record.</p>
+
+</body>
+</html>

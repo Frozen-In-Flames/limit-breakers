@@ -1,0 +1,4 @@
+ERROR: cannot load the emulator library from /tmp/v86-nolib/libv86.js: Cannot find module '/tmp/v86-nolib/libv86.js'
+Require stack:
+- /home/hatch/workspace/limit-breakers/instances/003-in-browser-virtual-machine/verify/verify-boot.js
+RESULT: FAIL

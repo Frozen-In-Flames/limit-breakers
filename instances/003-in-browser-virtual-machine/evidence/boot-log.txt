@@ -1,0 +1,32 @@
+assets: /home/hatch/workspace/limit-breakers/instances/003-in-browser-virtual-machine/assets
+[ok] found '~%' (guest shell prompt) after 43.6s
+[ok] found 'Linux' (uname output) after 0.0s
+[check] uname output present: true
+[check] file write/read round trip ('LIMITBREAKER003'): true
+[check] guest arithmetic (40+2 = 42): true
+--- final guest screen ---
+[   18.277008] cfg80211: failed to load regulatory.db                           
+[   18.278151] ALSA device list:                                                
+[   18.278360]   No soundcards found.                                           
+[   18.563669] Freeing unused kernel memory: 1444K                              
+[   18.574145] Write protecting the kernel text: 8320k                          
+[   18.677774] Write protecting the kernel read-only data: 2344k                
+[   23.891588] 9pnet_virtio: no channels available for device host9p            
+mount: mounting host9p on /mnt failed: No such file or directory                
+[   23.972889] 9pnet_virtio: no channels available for device host9p            
+Files send via emulator appear in /mnt/                                         
+~% uname -a                                                                     
+Linux (none) 4.16.13 #12 SMP Sun Jun 3 17:13:36 EST 2018 i686 GNU/Linux         
+~% echo LIMITBREAKER003 > /root/proof.txt                                       
+~% cat /root/proof.txt                                                          
+LIMITBREAKER003                                                                 
+~% echo GUEST-ARITHMETIC-$((40+2))                                              
+GUEST-ARITHMETIC-42                                                             
+~% ls /bin | head -5                                                            
+arch                                                                            
+ash                                                                             
+busybox                                                                         
+cat                                                                             
+chattr                                                                          
+~%                                                                              
+RESULT: PASS

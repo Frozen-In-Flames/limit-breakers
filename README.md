@@ -43,6 +43,7 @@ whom the work is attributed.
 |-----|-------|--------|--------|----------|
 | 001 | Auditory perception for language models via deterministic signal analysis | Digital signal processing; multimodal representation | Complete; released as v0.1.0 | [instances/001](instances/001-auditory-perception-via-signal-analysis/) and [fif-ears](https://github.com/Frozen-In-Flames/fif-ears) |
 | 002 | Nix store ingestion under mandatory extended-attribute enforcement | Operating systems; sandboxing; declarative configuration | Complete; in continuous use | [instances/002](instances/002-nix-store-ingestion-under-xattr-enforcement/) and [frozen-in-flames-os](https://github.com/Frozen-In-Flames/frozen-in-flames-os) |
+| 003 | In-Browser Virtual Machine | Operating systems; WebAssembly; sandboxed execution environments | Complete; live demonstration | [instances/003](instances/003-in-browser-virtual-machine/) and [live demo](https://frozen-in-flames.github.io/limit-breakers/instances/003-in-browser-virtual-machine/) |
 
 New investigations are added to this repository as they are completed, each
 under `instances/` with its documentation and, where the corrective
