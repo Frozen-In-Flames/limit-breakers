@@ -137,3 +137,16 @@ sovereign mesh, exascale facilities, multiparty key fragmentation, or a
 transparency ledger), nor the separate local-language-model component
 named in the programme's mapping of the concept, which would require its
 own investigation and its own name sheet.
+
+## Implementation record
+
+- Implementing commit:
+  [`87af032333c69d6efd6156d8331d959d28a2c4d5`](https://github.com/Frozen-In-Flames/limit-breakers/commit/87af032333c69d6efd6156d8331d959d28a2c4d5)
+  in this repository ("Investigation 003: In-Browser Virtual Machine").
+- Release: [v0.3.0](https://github.com/Frozen-In-Flames/limit-breakers/releases/tag/v0.3.0),
+  the first release of this repository.
+- Live demonstration: served by GitHub Pages from this repository at the
+  URL above. After deployment, the assets served at that URL were
+  downloaded and checked against `assets/hashes.json` with
+  `verify/verify-hashes.js`: all five digests match the files in this
+  directory.
